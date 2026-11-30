@@ -163,7 +163,8 @@ function nginx_ssl {
       echo '';
       echo '    ssl_session_cache  builtin:1000  shared:SSL:10m;';
       echo '    ssl_session_timeout 60m;';
-      echo '    ssl_prefer_server_ciphers on;';
+      echo '    ssl_prefer_server_ciphers on;'; 
+      echo '    ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;';
       echo "    ssl_protocols ${SSL_PROTOCOLS};"; } >> "$filename"
     if [ "$mobile_ciphers" ]; then
         echo "    # Mobile compatible ciphers" >> "$filename"

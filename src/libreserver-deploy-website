@@ -125,6 +125,7 @@ if [ ! "$rootdir" ]; then
           echo '';
           echo '    ssl_protocols TLSv1.2 TLSv1.3;';
           echo "    ssl_ciphers HIGH:!MEDIUM:!LOW:!aNULL:!NULL:!SHA;";
+		  echo '    ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;';
           echo '    ssl_prefer_server_ciphers on;';
           echo '    ssl_session_cache shared:SSL:10m;';
           echo '    ssl_session_tickets off;';
