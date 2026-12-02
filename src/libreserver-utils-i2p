@@ -92,6 +92,13 @@ function open_i2p_listen_port {
 }
 
 function i2p_modify_daemon {
+    if grep -q 'logfile=' "${rootdir}/lib/systemd/system/i2pd.service"; then
+        sed -i 's|logfile=/var/log/i2pd/i2pd.log|logfile=/dev/null|g' "${rootdir}/lib/systemd/system/i2pd.service"
+        if [ ! "${rootdir}" ]; then
+            systemctl daemon-reload
+            systemctl restart i2pd
+        fi
+    fi
     if grep -q '/var/run' "${rootdir}/lib/systemd/system/i2pd.service"; then
         sed -i 's|/var/run|/run|g' "${rootdir}/lib/systemd/system/i2pd.service"
         if [ ! "${rootdir}" ]; then
@@ -129,7 +136,7 @@ function i2p_base_config {
     chmod 755 "${rootdir}${i2p_tunnels_dir}"
     chmod 755 ${rootdir}/etc/i2pd/tunnels.d
 
-	firewall_i2p
+    firewall_i2p
 
     enable_ipv6
     /sbin/sysctl -p -q
