@@ -96,12 +96,18 @@ function change_default_domain_name_ergo {
 }
 
 function logging_on_ergo {
+    if [ ! -d /etc/ergo ]; then
+        return
+    fi
     sed -i "s|level: .*|level: debug|g" ${ERGO_CONFIG}
     chown -R ergo:ergo ${ERGO_DIRECTORY}
     systemctl restart ergo
 }
 
 function logging_off_ergo {
+    if [ ! -d /etc/ergo ]; then
+        return
+    fi
     sed -i "s|level: .*|level: error|g" ${ERGO_CONFIG}
     chown -R ergo:ergo ${ERGO_DIRECTORY}
     systemctl restart ergo
