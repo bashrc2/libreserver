@@ -244,6 +244,8 @@ function add_cert_letsencrypt {
         rm /var/log/letsencrypt_setup.log
     fi
     REINSTALL_PACKAGES python3-pkg-resources python3-setuptools python3-openssl python3-cryptography
+    echo "certbot reconfigure --cert-name \"$LETSENCRYPT_HOSTNAME\" --elliptic-curve secp384r1"
+    certbot reconfigure --cert-name "$LETSENCRYPT_HOSTNAME" --elliptic-curve secp384r1
     echo "certbot certonly -v -n --server \"$LETSENCRYPT_SERVER\" --standalone -d \"$LETSENCRYPT_HOSTNAME\" --renew-by-default --agree-tos --email \"$MY_EMAIL_ADDRESS\""
     if ! certbot certonly -v -n --server "$LETSENCRYPT_SERVER" --standalone -d "$LETSENCRYPT_HOSTNAME" --renew-by-default --agree-tos --email "$MY_EMAIL_ADDRESS" > /var/log/letsencrypt_setup.log; then
         echo $"Failed to install letsencrypt for domain $LETSENCRYPT_HOSTNAME"
