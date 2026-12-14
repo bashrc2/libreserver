@@ -153,6 +153,13 @@ function configure_firewall_for_avahi {
         fi
     fi
 
+    if grep -q "avahi1=548" "${FIREWALL_CONFIG}"; then
+        sed -i '/avahi1=548/d' "${FIREWALL_CONFIG}"
+    fi
+    if grep -q "avahi2=5353" "${FIREWALL_CONFIG}"; then
+        sed -i '/avahi2=5353/d' "${FIREWALL_CONFIG}"
+    fi
+
     firewall_avahi
 
     function_check save_firewall_settings
