@@ -101,27 +101,22 @@ function install_avahi {
         rm $rootdir/etc/avahi/services/udisks.service
     fi
 
-    # Add a mesh routing protocol service
-    { echo '<?xml version="1.0" standalone="no"?><!--*-nxml-*-->';
-      echo '<!DOCTYPE service-group SYSTEM "avahi-service.dtd">';
-      echo '<service-group>';
-      echo '  <name replace-wildcards="yes">%h routing</name>';
-      echo '  <service>';
-      echo '    <type>_bmx6._tcp</type>';
-      echo '  </service>';
-      echo '</service-group>'; } > "$rootdir/etc/avahi/services/routing.service"
-
     # keep the daemon running
     WATCHDOG_SCRIPT_NAME="keepon"
-    { echo '';
-    echo '# keep avahi daemon running';
-    echo "AVAHI_RUNNING=\$(ps aux | grep avahi-daemon | grep -v grep > /dev/null && echo Running)";
-    echo "if [ ! \$AVAHI_RUNNING ]; then";
-    echo '  systemctl start avahi-daemon';
-    echo "  echo -n \$CURRENT_DATE >> \$LOGFILE";
-    echo "  echo \" Avahi daemon restarted\" >> \$LOGFILE";
-    echo 'fi'; } >> "$rootdir/usr/bin/$WATCHDOG_SCRIPT_NAME"
-    chmod +x "$rootdir/usr/bin/$WATCHDOG_SCRIPT_NAME"
+    if [ -f "/usr/bin/$WATCHDOG_SCRIPT_NAME" ]; then
+        if ! grep -q "avahi daemon" "/usr/bin/$WATCHDOG_SCRIPT_NAME"; then
+            { echo '';
+              echo '# keep avahi daemon running';
+              echo "AVAHI_RUNNING=\$(systemctl is-active avahi-daemon >/dev/null 2>&1 && echo Running)";
+              echo "if [ ! \$AVAHI_RUNNING ]; then";
+              echo '  systemctl start avahi-daemon';
+              echo "  echo -n \$CURRENT_DATE >> \$LOGFILE";
+              echo "  echo \" Avahi daemon restarted\" >> \$LOGFILE";
+              echo 'fi';
+              echo '# End of avahi'; } >> "/usr/bin/$WATCHDOG_SCRIPT_NAME"
+        fi
+        chmod +x "$rootdir/usr/bin/$WATCHDOG_SCRIPT_NAME"
+    fi
 
     if [ "$DEFAULT_DOMAIN_NAME" ]; then
         sed -i "s|#host-name=.*|host-name=$LOCAL_NAME|g" /etc/avahi/avahi-daemon.conf
