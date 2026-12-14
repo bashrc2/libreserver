@@ -61,7 +61,7 @@ function keep_avahi_running {
         rm /etc/avahi/services/routing.service
         systemctl restart avahi-daemon
     fi
-    
+
     if grep -q "avahi daemon" "/usr/bin/$WATCHDOG_SCRIPT_NAME"; then
         return
     fi
