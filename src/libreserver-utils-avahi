@@ -56,6 +56,12 @@ function create_avahi_service {
 function keep_avahi_running {
     WATCHDOG_SCRIPT_NAME="keepon"
 
+    # remove mesh routing service
+    if [ -f /etc/avahi/services/routing.service ]; then
+        rm /etc/avahi/services/routing.service
+        systemctl restart avahi-daemon
+    fi
+    
     if grep -q "avahi daemon" "/usr/bin/$WATCHDOG_SCRIPT_NAME"; then
         return
     fi
