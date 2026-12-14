@@ -142,7 +142,9 @@ function firewall_avahi {
 
 function configure_firewall_for_avahi {
     if [[ $(is_completed "${FUNCNAME[0]}") == "1" ]]; then
-        return
+        if grep -q "5353" "/etc/nftables.conf"; then
+            return
+        fi
     fi
 
     firewall_avahi
