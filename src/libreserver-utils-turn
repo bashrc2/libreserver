@@ -29,10 +29,8 @@ TURN_PORT=3478
 TURN_TLS_PORT=5349
 
 function firewall_turn {
-    firewall_add turn ${TURN_PORT} tcp 5
-    firewall_add turn ${TURN_PORT} udp 5
-    firewall_add turntls ${TURN_TLS_PORT} tcp 5
-    firewall_add turntls ${TURN_TLS_PORT} udp 5
+    firewall_add turn ${TURN_PORT} both 5
+    firewall_add turntls ${TURN_TLS_PORT} both 5
     firewall_add_range turnrange 49152 65535 udp "turn range" 5
 }
 

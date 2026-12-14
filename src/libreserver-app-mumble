@@ -238,8 +238,7 @@ function remove_mumble {
 }
 
 function firewall_mumble {
-    firewall_add Mumble ${MUMBLE_PORT} tcp 5
-    firewall_add Mumble ${MUMBLE_PORT} udp 5
+    firewall_add Mumble ${MUMBLE_PORT} both 5
 }
 
 function configure_firewall_for_mumble {

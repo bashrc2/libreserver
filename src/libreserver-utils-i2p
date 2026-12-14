@@ -61,8 +61,7 @@ function get_i2p_domain {
 }
 
 function firewall_i2p {
-    firewall_add i2p ${I2P_LISTEN_PORT} tcp 5
-    firewall_add i2p ${I2P_LISTEN_PORT} udp 5
+    firewall_add i2p ${I2P_LISTEN_PORT} both 5
 }
 
 function open_i2p_listen_port {

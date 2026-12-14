@@ -217,10 +217,8 @@ function mpd_create_configuration {
 }
 
 function firewall_mpd {
-    firewall_add mpd $MPD_PORT_HTTP tcp 5
-    firewall_add mpd $MPD_PORT_HTTP udp 5
-    firewall_add mpd $MPD_PORT tcp 5
-    firewall_add mpd $MPD_PORT udp 5
+    firewall_add mpd $MPD_PORT_HTTP both 5
+    firewall_add mpd $MPD_PORT both 5
 }
 
 function install_mpd {
