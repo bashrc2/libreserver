@@ -332,6 +332,15 @@ function firewall_add {
     firewall_port=$2
     firewall_protocol="$3"
     firewall_rate_limit="$4"
+    firewall_is_local="$5"
+
+    firewall_local_ips=""
+    if [[ "${firewall_is_local}" || "${firewall_rate_limit}" == "local" ]]; then
+        firewall_local_ips="ip saddr { 192.168.1.0-192.168.2.255, 192.168.10.0/24 }"
+        if [[ "${firewall_rate_limit}" == "local" ]]; then
+            firewall_rate_limit=""
+        fi
+    fi
 
     if [ ! -f /usr/sbin/nft ]; then
         if ! grep -q "crontab:" /etc/group; then
@@ -367,22 +376,22 @@ function firewall_add {
 
     if ! grep -q "${firewall_name}=${firewall_port}" "${FIREWALL_CONFIG}"; then
         if [ ! "${firewall_protocol}" ]; then
-            /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port}" accept comment \""${firewall_name}"\"
-            /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port}" accept comment \""${firewall_name}"\"
+            /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port}" accept comment \""${firewall_name}"\"
+            /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port}" accept comment \""${firewall_name}"\"
         else
             if [ "${firewall_rate_limit}" ]; then
                 if [[ "${firewall_protocol}" == *"udp"* ]]; then
-                    /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port}" ct state new limit rate "${firewall_rate_limit}"/second burst 5 packets accept comment \""${firewall_name}"\"
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port}" ct state new limit rate "${firewall_rate_limit}"/second burst 5 packets accept comment \""${firewall_name}"\"
                 fi
                 if [[ "${firewall_protocol}" == *"tcp"* ]]; then
-                    /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port}" ct state new limit rate "${firewall_rate_limit}"/second burst 5 packets accept comment \""${firewall_name}"\"
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port}" ct state new limit rate "${firewall_rate_limit}"/second burst 5 packets accept comment \""${firewall_name}"\"
                 fi
             else
                 if [[ "${firewall_protocol}" == *"udp"* ]]; then
-                    /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port}" accept comment \""${firewall_name}"\"
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port}" accept comment \""${firewall_name}"\"
                 fi
                 if [[ "${firewall_protocol}" == *"tcp"* ]]; then
-                    /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port}" accept comment \""${firewall_name}"\"
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port}" accept comment \""${firewall_name}"\"
                 fi
             fi
         fi
@@ -1079,6 +1088,15 @@ function firewall_add_range {
     firewall_protocol="$4"
     add_range_comment="$5"
     add_range_rate_limit="$6"
+    firewall_is_local="$7"
+
+    firewall_local_ips=""
+    if [[ "${firewall_is_local}" || "${add_range_rate_limit}" == "local" ]]; then
+        firewall_local_ips="ip saddr { 192.168.1.0-192.168.2.255, 192.168.10.0/24 }"
+        if [[ "${add_range_rate_limit}" == "local" ]]; then
+            add_range_rate_limit=""
+        fi
+    fi
 
     # generate the firewall if needed
     generate_firewall=
@@ -1107,28 +1125,28 @@ function firewall_add_range {
         if [ ! "${firewall_protocol}" ]; then
             if [ "$add_range_comment" ]; then
                 # shellcheck disable=SC2086
-                /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
+                /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
                 # shellcheck disable=SC2086
-                /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
+                /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
             else
-                /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port_start}"-"${firewall_port_end}" accept
-                /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port_start}"-"${firewall_port_end}" accept
+                /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port_start}"-"${firewall_port_end}" accept
+                /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port_start}"-"${firewall_port_end}" accept
             fi
         else
             if [[ "${firewall_protocol}" == *"udp"* ]]; then
                 if [ "$add_range_comment" ]; then
                     # shellcheck disable=SC2086
-                    /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
                 else
-                    /usr/sbin/nft add rule inet filter INPUT udp dport "${firewall_port_start}"-"${firewall_port_end}" accept
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" udp dport "${firewall_port_start}"-"${firewall_port_end}" accept
                 fi
             fi
             if [[ "${firewall_protocol}" == *"tcp"* ]]; then
                 if [ "$add_range_comment" ]; then
                     # shellcheck disable=SC2086
-                    /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port_start}"-"${firewall_port_end}" limit rate "${add_range_rate_limit}"/second burst 5 packets accept comment \"$add_range_comment\"
                 else
-                    /usr/sbin/nft add rule inet filter INPUT tcp dport "${firewall_port_start}"-"${firewall_port_end}" accept
+                    /usr/sbin/nft add rule inet filter INPUT "${firewall_local_ips}" tcp dport "${firewall_port_start}"-"${firewall_port_end}" accept
                 fi
             fi
         fi

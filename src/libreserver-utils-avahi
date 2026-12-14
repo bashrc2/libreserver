@@ -140,10 +140,10 @@ function install_avahi {
 }
 
 function firewall_avahi {
-    firewall_add avahi1 548 tcp 5
-    firewall_add avahi1 548 udp 5
-    firewall_add_range avahi2 5353 5354 tcp "avahi range" 5
-    firewall_add_range avahi2 5353 5354 udp "avahi range" 5
+    firewall_add avahi1 548 tcp 5 local
+    firewall_add avahi1 548 udp 5 local
+    firewall_add_range avahi2 5353 5354 tcp "avahi range" 5 local
+    firewall_add_range avahi2 5353 5354 udp "avahi range" 5 local
 }
 
 function configure_firewall_for_avahi {
