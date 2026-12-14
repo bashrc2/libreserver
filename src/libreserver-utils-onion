@@ -282,7 +282,7 @@ function create_avahi_onion_domains {
     if [ ! -d /etc/avahi/services ]; then
         return
     fi
-    if [ "$FORGEJO_DOMAIN_NAME" ]; then
+    if [ -f /home/forgejo ]; then
         function_check create_avahi_service
         create_avahi_service 'forgejo' 'http' 'tcp' "$FORGEJO_ONION_PORT"
     fi
