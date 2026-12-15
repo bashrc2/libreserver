@@ -125,6 +125,7 @@ function configure_firewall_for_dlna {
       echo "    <port>$DLNA_PORT</port>";
       echo '  </service>';
       echo '</service-group>'; } > /etc/avahi/services/dlna.service
+    chmod 644 /etc/avahi/services/dlna.service
 
     systemctl restart avahi-daemon
 

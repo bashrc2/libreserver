@@ -51,6 +51,8 @@ function create_avahi_service {
 
     { echo '  </service>';
       echo '</service-group>'; } >> "/etc/avahi/services/${service_type}.service"
+
+    chmod 644 "/etc/avahi/services/${service_type}.service"
 }
 
 function keep_avahi_running {

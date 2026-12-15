@@ -357,7 +357,7 @@ function web_admin_configure_installer_daemon {
       echo 'KillMode=process';
       echo 'Restart=always';
       echo 'RestartSec=2';
-	  echo 'MemoryMax=10%';
+      echo 'MemoryMax=10%';
       echo '';
       echo '[Install]';
       echo 'WantedBy=multi-user.target'; } > /etc/systemd/system/webadmin.service
@@ -389,6 +389,7 @@ function web_admin_avahi {
       echo '    <port>443</port>';
       echo '  </service>';
       echo '</service-group>'; } > /etc/avahi/services/webadmin.service
+    chmod 644 /etc/avahi/services/webadmin.service
     systemctl restart avahi-daemon
 }
 

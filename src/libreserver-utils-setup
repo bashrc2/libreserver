@@ -836,6 +836,9 @@ function lockdown_permissions {
     chown -R root:root /root/.gnupg
     find /root/.gnupg -type f -exec chmod 600 {} \;
     find /root/.gnupg -type d -exec chmod 700 {} \;
+
+    # avahi services
+    chmod 644 /etc/avahi/services/*
 }
 
 function disable_core_dumps {

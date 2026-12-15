@@ -112,6 +112,7 @@ function install_turn {
       echo "    <port>$TURN_TLS_PORT</port>";
       echo '  </service>';
       echo '</service-group>'; } > /etc/avahi/services/turn.service
+    chmod 644 /etc/avahi/services/turn.service
     systemctl restart avahi-daemon
 }
 
