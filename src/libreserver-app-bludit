@@ -277,7 +277,9 @@ function upgrade_bludit {
             rm -rf "/var/www/${BLUDIT_DOMAIN_NAME}/bludit-scripts"
         fi
         cd "/var/www/${BLUDIT_DOMAIN_NAME}" || exit 36
+        firewall_microsoft_undo
         git clone https://github.com/anaggh/bludit-scripts
+        firewall_microsoft
         if [ ! -f "/var/www/${BLUDIT_DOMAIN_NAME}/bludit-scripts/migration-v2-to-v3/migrate.php" ]; then
             exit 36
         fi

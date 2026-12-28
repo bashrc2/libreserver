@@ -99,7 +99,13 @@ function set_repo_commit {
 
     if [[ $(commit_has_changed "$repo_dir" "$repo_commit_name" "$repo_commit") == "1" ]]; then
         cd "$repo_dir" || exit 38
-        git_pull "$repo_url" "$repo_commit"
+        if [[ "${repo_url}" == *"github.com"* ]]; then
+            firewall_microsoft_undo
+        fi
+        git_pull "${repo_url}" "${repo_commit}"
+        if [[ "${repo_url}" == *"github.com"* ]]; then
+            firewall_microsoft
+        fi
 
         # application specific stuff after updating the repo
         if [[ $repo_dir == *"www"* ]]; then
