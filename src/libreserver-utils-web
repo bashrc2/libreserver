@@ -1260,6 +1260,8 @@ function install_composer {
     fi
     # shellcheck disable=SC2086
     echo "yes" | php composer.phar i $composer_options
+    # shellcheck disable=SC2086
+    echo "yes" | php composer.phar update
 }
 
 function email_disable_chunking {
