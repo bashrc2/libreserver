@@ -320,7 +320,7 @@ function install_akaunting {
     increment_app_install_progress
 
     # shellcheck disable=SC2086
-    INSTALL_PACKAGES php${PHP_VERSION}-curl php${PHP_VERSION}-gd php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-zip php{PHP_VERSION}-bcmath
+    INSTALL_PACKAGES php${PHP_VERSION}-curl php${PHP_VERSION}-gd php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-zip php${PHP_VERSION}-bcmath
 
     increment_app_install_progress
 
